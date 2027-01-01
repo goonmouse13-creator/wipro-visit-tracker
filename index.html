@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>WIPRO 行鋪標記</title>
+<style>
+  :root{
+    --bg:#eef2f0; --card:#ffffff; --ink:#17211d; --muted:#5c6b64;
+    --line:#d8e0db; --teal:#0c4f45; --teal-ink:#ffffff; --accent:#0e7a67;
+    --done-bg:#e6f3ec; --danger:#b3261e; --chip:#eef3f1;
+    --pns:#1c6b3c; --pns-bg:#e2f2e7; --wel:#b3261e; --wel-bg:#fbe9e7;
+    --mng:#8a5a00; --mng-bg:#fdf0d3; --wtc:#0b5f6e; --wtc-bg:#e0f2f4;
+    --shadow:0 1px 3px rgba(18,40,33,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#101613; --card:#1a211d; --ink:#e8efeb; --muted:#9fb0a6;
+      --line:#2c3731; --teal:#0e5c50; --accent:#35b99c; --done-bg:#173128;
+      --danger:#ff8a80; --chip:#232d28;
+      --pns:#7fd6a4; --pns-bg:#173325; --wel:#ff9d94; --wel-bg:#3a1f1d;
+      --mng:#f2c96b; --mng-bg:#38300f; --wtc:#7fd4e2; --wtc-bg:#12333a;
+      --shadow:none;
+    }
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"PingFang TC","PingFang HK","Microsoft JhengHei","Noto Sans TC",system-ui,sans-serif;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:16px 14px 40px}
+  header.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:6px 2px 14px}
+  .brand{font-size:12px;font-weight:800;letter-spacing:.22em;color:var(--accent)}
+  h1{margin:2px 0 0;font-size:28px;line-height:1.15}
+  .sub{color:var(--muted);font-size:13px;margin-top:4px}
+  .dl{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);
+    border-radius:10px;padding:10px 12px;font-size:13px;font-weight:700;cursor:pointer;min-height:44px}
+  .dl:active{transform:translateY(1px)}
+
+  .summary{background:var(--teal);color:var(--teal-ink);border-radius:16px;padding:18px 16px 14px;box-shadow:var(--shadow)}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;text-align:center}
+  .stats>div+div{border-left:1px solid rgba(255,255,255,.25)}
+  .num{font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+  .lab{font-size:13px;opacity:.85;margin-top:5px}
+  .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.25);margin:16px 0 8px;overflow:hidden}
+  .bar>i{display:block;height:100%;width:0;background:#ffd75e;border-radius:99px;transition:width .25s ease}
+  .sumfoot{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;opacity:.92}
+  .chains{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+  .chains span{font-size:12px;background:rgba(255,255,255,.14);border-radius:99px;padding:4px 10px;font-variant-numeric:tabular-nums}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:14px;box-shadow:var(--shadow)}
+  .search{width:100%;min-height:48px;border:1px solid var(--line);border-radius:11px;background:var(--bg);
+    color:var(--ink);font-size:16px;padding:10px 14px;outline:none}
+  .search:focus{border-color:var(--accent)}
+  .filters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .filters label{display:block;font-size:12px;color:var(--muted);font-weight:700;margin-bottom:5px}
+  select{width:100%;min-height:46px;border:1px solid var(--line);border-radius:11px;background:var(--bg);
+    color:var(--ink);font-size:15px;padding:8px 10px}
+  .seg{display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px;background:var(--chip);border-radius:12px;padding:4px;margin-top:12px}
+  .seg button{border:0;background:transparent;color:var(--muted);font-size:15px;font-weight:700;
+    min-height:44px;border-radius:9px;cursor:pointer}
+  .seg button[aria-pressed="true"]{background:var(--card);color:var(--accent);box-shadow:var(--shadow)}
+  .rowline{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 2px 8px}
+  .showing{font-size:14px;font-weight:700}
+  .linkbtn{border:0;background:none;color:var(--accent);font-size:13.5px;font-weight:700;cursor:pointer;
+    min-height:36px;padding:6px 4px}
+  .linkbtn[hidden]{display:none}
+
+  h2.area{font-size:15px;margin:20px 2px 8px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+  h2.area small{color:var(--muted);font-weight:600;font-size:12.5px;font-variant-numeric:tabular-nums}
+  ul.list{list-style:none;margin:0;padding:0;background:var(--card);border:1px solid var(--line);
+    border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+  li.store+li.store{border-top:1px solid var(--line)}
+  li.store.done{background:var(--done-bg)}
+  label.hit{display:flex;gap:12px;align-items:flex-start;padding:13px 14px;cursor:pointer;min-height:44px}
+  label.hit input{flex:none;width:26px;height:26px;margin:2px 0 0;accent-color:var(--accent);cursor:pointer}
+  .main{flex:1;min-width:0}
+  .title{font-size:16px;font-weight:700;line-height:1.35;overflow-wrap:anywhere}
+  li.done .title{color:var(--muted)}
+  .addr{font-size:13.5px;color:var(--muted);line-height:1.45;margin-top:3px;overflow-wrap:anywhere}
+  .meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+  .tag{font-size:11.5px;font-weight:700;border-radius:6px;padding:3px 7px;background:var(--chip);color:var(--muted)}
+  .tag.chain-PNS{background:var(--pns-bg);color:var(--pns)}
+  .tag.chain-WEL{background:var(--wel-bg);color:var(--wel)}
+  .tag.chain-MNG{background:var(--mng-bg);color:var(--mng)}
+  .tag.chain-WTC{background:var(--wtc-bg);color:var(--wtc)}
+  .state{flex:none;font-size:12.5px;font-weight:800;color:var(--muted);padding-top:5px}
+  li.done .state{color:var(--accent)}
+  .empty{background:var(--card);border:1px dashed var(--line);border-radius:16px;padding:34px 16px;
+    text-align:center;color:var(--muted);font-size:15px}
+
+  .dangerzone{margin-top:26px;text-align:center}
+  .clearbtn{border:1px solid var(--danger);background:transparent;color:var(--danger);font-size:14.5px;
+    font-weight:700;border-radius:11px;min-height:46px;padding:10px 20px;cursor:pointer}
+  details.guide{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:4px 16px}
+  details.guide summary{cursor:pointer;font-weight:700;font-size:15px;padding:13px 0;min-height:44px}
+  details.guide ol{margin:0 0 14px;padding-left:22px;line-height:1.75;font-size:14px;color:var(--ink)}
+  details.guide code{background:var(--chip);border-radius:5px;padding:1px 6px;font-size:13px;overflow-wrap:anywhere}
+  details.guide p{font-size:13.5px;color:var(--muted);line-height:1.6;margin:0 0 14px}
+
+  .overlay{position:fixed;inset:0;background:rgba(8,18,14,.55);display:none;align-items:center;
+    justify-content:center;padding:20px;z-index:50}
+  .overlay.open{display:flex}
+  .dialog{background:var(--card);color:var(--ink);border-radius:16px;padding:22px 20px;max-width:360px;width:100%}
+  .dialog h3{margin:0 0 8px;font-size:18px}
+  .dialog p{margin:0;color:var(--muted);font-size:14.5px;line-height:1.6}
+  .dialog .btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+  .dialog button{min-height:48px;border-radius:11px;font-size:15px;font-weight:700;cursor:pointer}
+  .btn-cancel{border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+  .btn-danger{border:0;background:var(--danger);color:#fff}
+  @media (prefers-reduced-motion:reduce){.bar>i{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <div class="brand">WIPRO</div>
+      <h1>行鋪標記</h1>
+      <div class="sub">荃灣區 · 葵青區</div>
+    </div>
+    <button class="dl" id="downloadBtn" type="button">下載 index.html</button>
+  </header>
+
+  <section class="summary" aria-label="進度總覽">
+    <div class="stats">
+      <div><div class="num" id="doneNum">0</div><div class="lab">已行</div></div>
+      <div><div class="num" id="leftNum">104</div><div class="lab">未行</div></div>
+      <div><div class="num" id="totalNum">104</div><div class="lab">總數</div></div>
+    </div>
+    <div class="bar" role="progressbar" aria-label="完成百分比" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barWrap"><i id="barFill"></i></div>
+    <div class="sumfoot"><span id="pctText">完成 0%</span><span>剔號只儲存在本裝置</span></div>
+    <div class="chains" id="chainStats"></div>
+  </section>
+
+  <section class="panel" aria-label="篩選">
+    <input class="search" id="search" type="search" placeholder="搜尋店名、編號或地址" aria-label="搜尋店名、編號或地址" />
+    <div class="filters">
+      <div><label for="fFollow">Follow By</label><select id="fFollow"></select></div>
+      <div><label for="fChain">連鎖</label><select id="fChain"></select></div>
+      <div><label for="fDistrict">行政區</label><select id="fDistrict"></select></div>
+      <div><label for="fArea">細分區</label><select id="fArea"></select></div>
+    </div>
+    <div class="seg" role="group" aria-label="狀態篩選">
+      <button type="button" data-status="all" aria-pressed="true">全部</button>
+      <button type="button" data-status="todo" aria-pressed="false">未行</button>
+      <button type="button" data-status="done" aria-pressed="false">已行</button>
+    </div>
+  </section>
+
+  <div class="rowline">
+    <div class="showing" id="showing" aria-live="polite"></div>
+    <button class="linkbtn" id="resetFilters" type="button" hidden>清除篩選</button>
+  </div>
+
+  <main id="listRoot"></main>
+
+  <div class="dangerzone">
+    <button class="clearbtn" id="clearAll" type="button">清除全部剔號</button>
+  </div>
+
+  <details class="guide">
+    <summary>點樣放上 GitHub Pages</summary>
+    <ol>
+      <li>按上面「下載 index.html」，攞到呢個檔案。</li>
+      <li>喺 GitHub 開一個 Public repository，例如 <code>wipro-visit-tracker</code>。</li>
+      <li>將 <code>index.html</code> 上傳到 repo 根目錄（Add file → Upload files）。</li>
+      <li>入 repo 嘅 <code>Settings → Pages</code>，Source 揀 <code>Deploy from a branch</code>，Branch 揀 <code>main</code> 同 <code>/ (root)</code>，按 Save。</li>
+      <li>等幾分鐘，網址就會係 <code>https://goonmouse13-creator.github.io/wipro-visit-tracker/</code></li>
+    </ol>
+    <p>留意：Public repo 任何人有連結都睇到店舖清單；剔號紀錄只留喺各自部裝置嘅瀏覽器，唔會同步俾其他人，換機或者清除瀏覽器資料就會冇咗。</p>
+  </details>
+</div>
+
+<div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+  <div class="dialog">
+    <h3 id="dlgTitle">清除全部剔號？</h3>
+    <p id="dlgText"></p>
+    <div class="btns">
+      <button class="btn-cancel" id="dlgCancel" type="button">取消</button>
+      <button class="btn-danger" id="dlgConfirm" type="button">全部清除</button>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+var STORES = [{"chain":"WEL","code":"210617","name":"210617 石圍角","address":"荃灣石圍角村停車場大樓地下","district":"荃灣區","area":"石圍角／石象山","follow":""},{"chain":"PNS","code":"673","name":"673 石圍角商場","address":"荃灣石圍角路石圍角商場一樓229-233號","district":"荃灣區","area":"石圍角／石象山","follow":""},{"chain":"PNS","code":"147","name":"147 象山村","address":"荃灣象鼻山象山邨西路象山邨象山商場313-317號","district":"荃灣區","area":"石圍角／石象山","follow":""},{"chain":"MNG","code":"OR191","name":"OR191 大河道","address":"荃灣大河道19號地下","district":"荃灣區","area":"荃灣市中心／大窩口","follow":""},{"chain":"MNG","code":"TU908","name":"TU 908大窩口商場","address":"葵涌大窩口邨大窩口第一商場1樓B01及B02號舖","district":"荃灣區","area":"荃灣市中心／大窩口","follow":""},{"chain":"WEL","code":"213298","name":"213298 大窩口","address":"荃灣大窩口村商場2樓C7號舖","district":"荃灣區","area":"荃灣市中心／大窩口","follow":""},{"chain":"MNG","code":"SD844","name":"SD 844 沙咀道","address":"荃灣沙咀道236號地下,天井及平台","district":"荃灣區","area":"荃灣市中心／大窩口","follow":""},{"chain":"WEL","code":"214593","name":"214593 英皇娛樂廣場Superstore","address":"荃灣眾安街55號大鴻輝(荃灣)中心地庫第一層","district":"荃灣區","area":"荃灣市中心／大窩口","follow":""},{"chain":"MNG","code":"PD317","name":"PD317 悅萊坊","address":"荃灣荃華街3號悅來酒店悅來坊商場地庫1B118室","district":"荃灣區","area":"荃灣市中心／大窩口","follow":""},{"chain":"WTC","code":"601","name":"SMD601 荃薈","address":"荃灣,荃華街,創意無限廣場7號地舖","district":"荃灣區","area":"荃灣市中心／大窩口","follow":""},{"chain":"MNG","code":"CQ526","name":"CQ526 荃灣城市中心一期","address":"荃灣眾安街68號荃灣千色匯I期地下G016-G017舖","district":"荃灣區","area":"荃灣市中心／大窩口","follow":""},{"chain":"WTC","code":"674","name":"KOL674 千色滙","address":"荃灣眾安街68號荃灣千色匯1期2樓2020,2029及2030舖","district":"荃灣區","area":"荃灣市中心／大窩口","follow":""},{"chain":"WEL","code":"213652","name":"213652華都中心","address":"荃灣西樓角路華都中心地下","district":"荃灣區","area":"荃灣市中心／大窩口","follow":""},{"chain":"WEL","code":"210104","name":"210104 荃灣","address":"荃灣路德圍57-61號地下","district":"荃灣區","area":"荃灣市中心／大窩口","follow":""},{"chain":"PNS","code":"156","name":"156 滿樂大廈","address":"荃灣沙咀道141-169號滿樂大廈福至樓地下155至165號舖","district":"荃灣區","area":"荃灣市中心／大窩口","follow":""},{"chain":"MNG","code":"YK233","name":"YK233 荃灣綠楊坊","address":"荃灣綠楊坊平台P11A&P11B","district":"荃灣區","area":"荃灣市中心／大窩口","follow":""},{"chain":"WTC","code":"632","name":"LYSC 632 綠楊新村","address":"荃灣,綠楊新村商場F20A號舖","district":"荃灣區","area":"荃灣市中心／大窩口","follow":""},{"chain":"PNS","code":"686","name":"686 新綠陽 (Taste x Fresh)","address":"荃灣惠荃路22-66號綠楊新邨市場","district":"荃灣區","area":"荃灣市中心／大窩口","follow":""},{"chain":"MNG","code":"NA935","name":"NA935 如心廣場1期","address":"荃灣楊屋道8號如心廣場一期2樓202B及203號舖","district":"荃灣區","area":"荃灣西／海濱","follow":""},{"chain":"WEL","code":"215624","name":"215624 如心廣場","address":"荃灣楊屋道8號如心廣場一期2樓222號舖","district":"荃灣區","area":"荃灣西／海濱","follow":""},{"chain":"MNG","code":"NM963","name":"NM963 如心廣場II期","address":"新界荃灣大河道98號如心廣場II期1樓129及130號舖","district":"荃灣區","area":"荃灣西／海濱","follow":""},{"chain":"WTC","code":"525","name":"OPM 525 海之戀","address":"荃灣海之戀商場3樓3027號舖","district":"荃灣區","area":"荃灣西／海濱","follow":""},{"chain":"PNS","code":"617","name":"617 海之戀 (TASTE)","address":"荃灣大河道100號海之戀商場3樓3011號舖","district":"荃灣區","area":"荃灣西／海濱","follow":""},{"chain":"WEL","code":"214320","name":"214320海濱花園","address":"荃灣海濱花園商場地下8號舖","district":"荃灣區","area":"荃灣西／海濱","follow":""},{"chain":"PNS","code":"658","name":"658 海灣花園","address":"荃灣永順街38號海灣花園商場地下G01-06號舖","district":"荃灣區","area":"荃灣西／海濱","follow":""},{"chain":"MNG","code":"WA356","name":"WA356 荃新天地","address":"荃灣荃新天地地下G39及G41舖","district":"荃灣區","area":"荃灣西／海濱","follow":""},{"chain":"WTC","code":"615","name":"CW615 荃新天地 I 期","address":"荃灣楊道1號荃新天地1期地下G57,G59,G61a,G61b及G63號舖","district":"荃灣區","area":"荃灣西／海濱","follow":""},{"chain":"MNG","code":"WB399","name":"WB399 荃新天地2期","address":"荃灣楊屋道18號荃新天地2期高層地下UG70-73及UG75-77號舖","district":"荃灣區","area":"荃灣西／海濱","follow":""},{"chain":"WTC","code":"666","name":"CW2666荃新天地2","address":"荃灣,楊屋道18號荃新天地2期G66-G68號舖","district":"荃灣區","area":"荃灣西／海濱","follow":""},{"chain":"MNG","code":"YU504","name":"YU504 荃灣廣場","address":"荃灣荃灣廣場3樓308-313號舖","district":"荃灣區","area":"荃灣西／海濱","follow":""},{"chain":"WEL","code":"213827","name":"213827 樂悠居","address":"荃灣楊屋道138號樂悠居1樓20號舖","district":"荃灣區","area":"荃灣西／海濱","follow":""},{"chain":"WEL","code":"215343","name":"215343 中染大廈 (MARKET PLACE)","address":"荃灣青山公路388號中國染廠大廈1樓101-102號舖","district":"荃灣區","area":"荃灣西北","follow":""},{"chain":"WEL","code":"213843","name":"213843 荃威花園","address":"荃灣荃威花園1期9A舖","district":"荃灣區","area":"荃灣西北","follow":""},{"chain":"MNG","code":"TK021","name":"TK021 荃錦中心","address":"荃灣荃錦中心110-125號","district":"荃灣區","area":"荃灣西北","follow":""},{"chain":"WTC","code":"511","name":"TKC511 荃錦中心","address":"荃灣青山公路338號荃錦中心二樓104-109號鋪","district":"荃灣區","area":"荃灣西北","follow":""},{"chain":"WEL","code":"213991","name":"213991 荃灣中心2期","address":"荃灣荃景圍87-105號荃灣中心商場II期地下8-13號舖","district":"荃灣區","area":"荃灣西北","follow":""},{"chain":"WTC","code":"553","name":"NS553 愉景新城","address":"荃灣青山道398號愉景新城購物商場二層2004-2005號舖","district":"荃灣區","area":"荃灣西北","follow":""},{"chain":"MNG","code":"DY495","name":"DY495 新愉景新城","address":"荃灣青山道398號愉景城購物商場二層2050舖","district":"荃灣區","area":"荃灣西北","follow":""},{"chain":"PNS","code":"633","name":"633 愉景新城 2","address":"荃灣青山公路荃灣段398號愉景新城1樓1033-34b及1069號舖","district":"荃灣區","area":"荃灣西北","follow":""},{"chain":"WEL","code":"213413","name":"213413 深井","address":"深井青山公路陳記商業大廈地下至2樓","district":"荃灣區","area":"深井／青龍頭","follow":""},{"chain":"PNS","code":"675","name":"675 新海韻花園 (FUSION)","address":"荃灣深井青山公路-深井段38號海韻花園商場地下","district":"荃灣區","area":"深井／青龍頭","follow":""},{"chain":"MNG","code":"BO330","name":"BO330 碧堤坊","address":"深井青山公路33號碧堤坊3樓8號舖","district":"荃灣區","area":"深井／青龍頭","follow":""},{"chain":"PNS","code":"161","name":"161 豪景花園 (FUSION)","address":"青龍頭青山公路青龍頭段100號豪景花園第3期豪景花園商場地下","district":"荃灣區","area":"深井／青龍頭","follow":""},{"chain":"WTC","code":"634","name":"LDG634 麗都花園","address":"青山公路41-63號深井段麗都花園地下7及8號舖","district":"荃灣區","area":"深井／青龍頭","follow":""},{"chain":"WEL","code":"212951","name":"212951 蔚景園","address":"荃灣青山道520號蔚景園地下1及2號舖","district":"荃灣區","area":"麗城","follow":""},{"chain":"MNG","code":"967","name":"967 麗城薈","address":"荃灣青山公路625號麗城薈3期地下23,24及26號舖","district":"荃灣區","area":"麗城","follow":""},{"chain":"WTC","code":"516","name":"BEL516 麗城薈","address":"荃灣青山路625號麗城花園三期麗城薈地下52-53號舖","district":"荃灣區","area":"麗城","follow":""},{"chain":"PNS","code":"258","name":"258 麗城花園 2","address":"荃灣麗城花園三期麗城薈街市M22至M69","district":"荃灣區","area":"麗城","follow":""},{"chain":"MNG","code":"CD901","name":"CD 901 長亨商場","address":"青衣長亨邨長亨商場3樓313-315號舖","district":"葵青區","area":"青衣","follow":""},{"chain":"WEL","code":"211755","name":"211755 長亨","address":"青衣長亨村長亨商場LG202號","district":"葵青區","area":"青衣","follow":""},{"chain":"PNS","code":"651","name":"651 長宏村","address":"青衣寮肚路9號長宏邨長宏商場地下6號舖","district":"葵青區","area":"青衣","follow":""},{"chain":"WEL","code":"211920","name":"211920 長青","address":"青衣長青村長青商業中心地下T1-T5號","district":"葵青區","area":"青衣","follow":""},{"chain":"MNG","code":"FC452","name":"FC 452 長康村","address":"青衣長康邨長康商場2期3樓301號舖","district":"葵青區","area":"青衣","follow":""},{"chain":"WTC","code":"549","name":"549 長康邨","address":"青衣長康邨康貴樓地下13,14號舖","district":"葵青區","area":"青衣","follow":""},{"chain":"WEL","code":"213272","name":"213272 長康村","address":"青衣長康村長康商場地下103號舖","district":"葵青區","area":"青衣","follow":""},{"chain":"PNS","code":"203","name":"203 長康邨","address":"青衣長康邨商場中心第二期308-311及312C舖","district":"葵青區","area":"青衣","follow":""},{"chain":"MNG","code":"TY039","name":"TY039 青衣長發村","address":"青衣長發廣場2樓217號舖","district":"葵青區","area":"青衣","follow":""},{"chain":"WTC","code":"672","name":"CFE 672長發村","address":"青衣長發村長發商場2樓209號舖","district":"葵青區","area":"青衣","follow":""},{"chain":"PNS","code":"699","name":"699 長發村","address":"青衣担杆山路6號長發邨長發廣場3樓320號舖","district":"葵青區","area":"青衣","follow":""},{"chain":"WEL","code":"213264","name":"213264 青衣","address":"青衣青衣村青衣商場2樓4號舖","district":"葵青區","area":"青衣","follow":""},{"chain":"MNG","code":"MQ447","name":"MQ447青衣城","address":"青衣青敬路33號青衣城二樓216-217號舖","district":"葵青區","area":"青衣","follow":""},{"chain":"WTC","code":"504","name":"MTS504 青衣城","address":"青衣青敬路33號青衣城3樓311-312號舖","district":"葵青區","area":"青衣","follow":""},{"chain":"PNS","code":"684","name":"684 盈翠半島 (Taste x Fresh)","address":"青衣青敬路33號青衣城3樓313號舖","district":"葵青區","area":"青衣","follow":""},{"chain":"PNS","code":"158","name":"158 青怡花園","address":"青衣青綠街7-19號青怡花園青怡薈地下1號","district":"葵青區","area":"青衣","follow":""},{"chain":"WEL","code":"211532","name":"211532 美景花園商業中心","address":"青衣美景花園商業中心北座第2期26-27號","district":"葵青區","area":"青衣","follow":""},{"chain":"MNG","code":"BV095","name":"BV095 偉景花園","address":"青衣青綠街1號偉景花園商場地下8-11號","district":"葵青區","area":"青衣","follow":""},{"chain":"WEL","code":"212001","name":"212001 偉景花園","address":"青衣青綠街偉景花園商業中心1-7號地下","district":"葵青區","area":"青衣","follow":""},{"chain":"WEL","code":"215665","name":"215665 宏福花園 2","address":"青衣青敬路75號宏福花園地下7號舖","district":"葵青區","area":"青衣","follow":""},{"chain":"PNS","code":"213","name":"213 翠怡花園","address":"青衣翠怡花園第一期商場地下5號舖","district":"葵青區","area":"青衣","follow":""},{"chain":"PNS","code":"667","name":"667 藍澄灣","address":"青衣青衣路1號藍澄灣商場1樓3號舖","district":"葵青區","area":"青衣","follow":""},{"chain":"PNS","code":"682","name":"682 祖堯村","address":"葵涌祖堯邨敬祖路6號D座地下3-8號舖","district":"葵青區","area":"荔景／祖堯／麗瑤","follow":""},{"chain":"WEL","code":"215269","name":"215269 賢麗苑","address":"葵涌麗景山路賢麗苑商場3A號舖","district":"葵青區","area":"荔景／祖堯／麗瑤","follow":""},{"chain":"PNS","code":"068","name":"068 麗瑤","address":"葵涌麗瑤邨麗瑤商場1-5號舖","district":"葵青區","area":"荔景／祖堯／麗瑤","follow":""},{"chain":"PNS","code":"149","name":"149 恒景商場(超級廣場)","address":"葵涌榮芳路9號恆景花園恒景商場1樓103-106號舖","district":"葵青區","area":"葵芳","follow":""},{"chain":"MNG","code":"LG830","name":"LG830 寬德大廈","address":"葵涌盛芳街38-44號寬德大廈地下8-10號舖","district":"葵青區","area":"葵芳","follow":""},{"chain":"WEL","code":"215582","name":"215582 葵芳","address":"葵涌興芳路177號葵芳廣場一樓116D號舖","district":"葵青區","area":"葵芳","follow":""},{"chain":"PNS","code":"103","name":"103 葵芳","address":"葵芳葵益路2-10號好爵中心地下16-37號","district":"葵青區","area":"葵芳","follow":""},{"chain":"MNG","code":"KF818","name":"KF818葵芳新都會廣場","address":"葵芳新都會廣場4樓417-419號舖","district":"葵青區","area":"葵芳","follow":""},{"chain":"WTC","code":"557","name":"MPL557 新都會廣場","address":"葵芳新都會廣場三樓341號舖","district":"葵青區","area":"葵芳","follow":""},{"chain":"MNG","code":"CH190","name":"CH190 禾塘咀街","address":"葵興禾塘咀街85號地下","district":"葵青區","area":"葵涌／葵興","follow":""},{"chain":"WEL","code":"211722","name":"211722 新葵興","address":"葵涌興芳道166-174號新葵興商場9-22,26-34號","district":"葵青區","area":"葵涌／葵興","follow":""},{"chain":"MNG","code":"KE295","name":"KE295葵涌商場","address":"葵涌上角街葵涌邨3期葵涌商場104號舗","district":"葵青區","area":"葵涌／葵興","follow":""},{"chain":"WEL","code":"213611","name":"213611葵涌 SUPERSTORE","address":"葵涌葵涌商場2樓213號舖","district":"葵青區","area":"葵涌／葵興","follow":""},{"chain":"WEL","code":"213280","name":"213280 葵盛西","address":"葵涌葵盛(西)村商場2樓29-31號舖","district":"葵青區","area":"葵涌／葵興","follow":""},{"chain":"MNG","code":"KC918","name":"KC 918 葵盛東邨","address":"葵涌葵盛東邨葵盛東商場1樓131號舖","district":"葵青區","area":"葵涌／葵興","follow":""},{"chain":"WEL","code":"215848","name":"215848 葵盛2","address":"葵涌葵盛東村葵盛購物商場1樓114號舖","district":"葵青區","area":"葵涌／葵興","follow":""},{"chain":"WEL","code":"214775","name":"214775 葵興邨","address":"葵涌葵興村葵興購物中心15號地舖","district":"葵青區","area":"葵涌／葵興","follow":""},{"chain":"MNG","code":"HX494","name":"HX494 葵興地鐵站","address":"葵興葵興港鐵站KWH5號舖","district":"葵青區","area":"葵涌／葵興","follow":""},{"chain":"MNG","code":"ST277","name":"ST277 石蔭路","address":"葵涌石蔭路96號天安樓地下1號舖","district":"葵青區","area":"葵涌石籬石蔭","follow":""},{"chain":"WTC","code":"610","name":"SYM610 石蔭","address":"葵涌北,石蔭村,石蔭商場地下101號舖","district":"葵青區","area":"葵涌石籬石蔭","follow":""},{"chain":"WEL","code":"210310","name":"210310 石蔭邨","address":"葵涌石蔭梨木道118號地下","district":"葵青區","area":"葵涌石籬石蔭","follow":""},{"chain":"PNS","code":"634","name":"634 石蔭村","address":"葵涌石蔭邨石蔭商場1樓114號舖","district":"葵青區","area":"葵涌石籬石蔭","follow":""},{"chain":"WTC","code":"611","name":"611 石籬","address":"葵涌石蘺村石蘺商場2期地下B001B及B001C號舖","district":"葵青區","area":"葵涌石籬石蔭","follow":""},{"chain":"WEL","code":"210963","name":"210963 石籬","address":"葵涌石籬(第一)村石秀樓2號地下","district":"葵青區","area":"葵涌石籬石蔭","follow":""},{"chain":"WEL","code":"212936","name":"212936 石籬2期購物商場","address":"葵涌石籬村第2期石籬購物商場地下11號舖","district":"葵青區","area":"葵涌石籬石蔭","follow":""},{"chain":"PNS","code":"645","name":"645石籬村一期","address":"葵涌石籬(第一)邨石籬購物中心1樓107號舖","district":"葵青區","area":"葵涌石籬石蔭","follow":""},{"chain":"MNG","code":"SE903","name":"SE903 石籬商場 2期","address":"葵涌石籬邨石籬商場(2期)3樓B322及B323號舖","district":"葵青區","area":"葵涌石籬石蔭","follow":""},{"chain":"WEL","code":"212233","name":"212233 安蔭","address":"葵涌安蔭村安蔭購物中心地下","district":"葵青區","area":"葵涌石籬石蔭","follow":""},{"chain":"WTC","code":"561","name":"OYN561 安蔭商場","address":"葵涌安足街7號安蔭商場1樓103及104號舖","district":"葵青區","area":"葵涌石籬石蔭","follow":""},{"chain":"WEL","code":"214395","name":"214395 和宜合道","address":"葵涌和宜合道26-30號地下","district":"葵青區","area":"葵涌石籬石蔭","follow":""},{"chain":"WEL","code":"211250","name":"211250 金山","address":"葵涌華景山莊商業中心1樓2號","district":"葵青區","area":"葵涌石籬石蔭","follow":""},{"chain":"WTC","code":"622","name":"LMS 622 梨木樹村商場中心","address":"荃灣,梨木樹村,梨木樹商場,117舖","district":"葵青區","area":"葵涌石籬石蔭","follow":""},{"chain":"WEL","code":"213579","name":"213579 梨木樹村","address":"荃灣葵涌梨木樹村商場1樓127號舖","district":"葵青區","area":"葵涌石籬石蔭","follow":""},{"chain":"MNG","code":"LM365","name":"LM365 梨木樹村","address":"荃灣梨木樹商場125號舖","district":"葵青區","area":"葵涌石籬石蔭","follow":""}];
+var CHAIN_NAMES = { PNS: "百佳", WEL: "惠康", MNG: "萬寧", WTC: "屈臣氏" };
+var STORAGE_KEY = "wipro-visit-tracker-104-v1";
+
+function storeId(s){ return s.chain + "-" + s.code; }
+function loadDone(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    var arr = raw ? JSON.parse(raw) : [];
+    var set = {};
+    if (Array.isArray(arr)) arr.forEach(function(id){ set[id] = true; });
+    return set;
+  }catch(e){ return {}; }
+}
+function saveDone(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(Object.keys(done))); }catch(e){}
+}
+var done = loadDone();
+var statusFilter = "all";
+
+var el = {};
+["search","fFollow","fChain","fDistrict","fArea","listRoot","showing","resetFilters",
+ "doneNum","leftNum","totalNum","barFill","barWrap","pctText","chainStats",
+ "clearAll","overlay","dlgText","dlgCancel","dlgConfirm","downloadBtn"]
+ .forEach(function(id){ el[id] = document.getElementById(id); });
+
+function uniq(values){
+  var seen = {}, out = [];
+  values.forEach(function(v){ if(!seen[v]){ seen[v]=true; out.push(v); } });
+  return out;
+}
+function fillSelect(select, allLabel, options){
+  select.innerHTML = "";
+  var o = document.createElement("option");
+  o.value = ""; o.textContent = allLabel; select.appendChild(o);
+  options.forEach(function(opt){
+    var op = document.createElement("option");
+    op.value = opt.value; op.textContent = opt.label; select.appendChild(op);
+  });
+}
+function followLabel(v){ return v ? v : "未指定"; }
+
+fillSelect(el.fFollow, "全部負責人",
+  uniq(STORES.map(function(s){ return s.follow; }))
+    .map(function(v){ return { value: v || "__none__", label: followLabel(v) }; }));
+fillSelect(el.fChain, "全部連鎖",
+  uniq(STORES.map(function(s){ return s.chain; }))
+    .map(function(c){ return { value: c, label: c + " " + (CHAIN_NAMES[c] || "") }; }));
+fillSelect(el.fDistrict, "全部行政區",
+  uniq(STORES.map(function(s){ return s.district; }))
+    .map(function(d){ return { value: d, label: d }; }));
+
+function refreshAreas(){
+  var district = el.fDistrict.value;
+  var prev = el.fArea.value;
+  var areas = uniq(STORES.filter(function(s){ return !district || s.district === district; })
+                         .map(function(s){ return s.area; }));
+  fillSelect(el.fArea, "全部細分區", areas.map(function(a){ return { value:a, label:a }; }));
+  if (areas.indexOf(prev) !== -1) el.fArea.value = prev;
+}
+refreshAreas();
+
+function esc(t){
+  return String(t).replace(/[&<>"']/g, function(c){
+    return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+  });
+}
+function matches(s){
+  var q = el.search.value.trim().toLowerCase();
+  if (q){
+    var hay = (s.chain + " " + (CHAIN_NAMES[s.chain]||"") + " " + s.code + " " +
+               s.name + " " + s.address + " " + s.district + " " + s.area).toLowerCase();
+    if (hay.indexOf(q) === -1) return false;
+  }
+  if (el.fFollow.value){
+    var want = el.fFollow.value === "__none__" ? "" : el.fFollow.value;
+    if (s.follow !== want) return false;
+  }
+  if (el.fChain.value && s.chain !== el.fChain.value) return false;
+  if (el.fDistrict.value && s.district !== el.fDistrict.value) return false;
+  if (el.fArea.value && s.area !== el.fArea.value) return false;
+  var isDone = !!done[storeId(s)];
+  if (statusFilter === "done" && !isDone) return false;
+  if (statusFilter === "todo" && isDone) return false;
+  return true;
+}
+function anyFilter(){
+  return !!(el.search.value.trim() || el.fFollow.value || el.fChain.value ||
+            el.fDistrict.value || el.fArea.value || statusFilter !== "all");
+}
+
+function render(){
+  var total = STORES.length;
+  var doneCount = STORES.filter(function(s){ return done[storeId(s)]; }).length;
+  el.doneNum.textContent = doneCount;
+  el.leftNum.textContent = total - doneCount;
+  el.totalNum.textContent = total;
+  var pct = total ? Math.round(doneCount / total * 100) : 0;
+  el.barFill.style.width = pct + "%";
+  el.barWrap.setAttribute("aria-valuenow", pct);
+  el.pctText.textContent = "完成 " + pct + "%";
+
+  el.chainStats.innerHTML = uniq(STORES.map(function(s){ return s.chain; })).map(function(c){
+    var list = STORES.filter(function(s){ return s.chain === c; });
+    var d = list.filter(function(s){ return done[storeId(s)]; }).length;
+    return "<span>" + esc(c) + " " + esc(CHAIN_NAMES[c] || "") + " " + d + "/" + list.length + "</span>";
+  }).join("");
+
+  var visible = STORES.filter(matches);
+  el.showing.textContent = "顯示 " + visible.length + "／" + total + " 間";
+  el.resetFilters.hidden = !anyFilter();
+
+  if (!visible.length){
+    el.listRoot.innerHTML = '<div class="empty">冇符合條件嘅店舖，試下放寬篩選。</div>';
+    return;
+  }
+  var groups = [], byArea = {};
+  visible.forEach(function(s){
+    var key = s.district + " · " + s.area;
+    if (!byArea[key]){ byArea[key] = []; groups.push(key); }
+    byArea[key].push(s);
+  });
+  el.listRoot.innerHTML = groups.map(function(key){
+    var list = byArea[key];
+    var d = list.filter(function(s){ return done[storeId(s)]; }).length;
+    var items = list.map(function(s){
+      var id = storeId(s), isDone = !!done[id];
+      return '<li class="store' + (isDone ? " done" : "") + '">' +
+        '<label class="hit">' +
+          '<input type="checkbox" data-id="' + esc(id) + '"' + (isDone ? " checked" : "") +
+            ' aria-label="標記 ' + esc(s.name) + ' 為已行" />' +
+          '<span class="main">' +
+            '<span class="title">' + esc(s.name) + '</span>' +
+            '<span class="addr" style="display:block">' + esc(s.address) + '</span>' +
+            '<span class="meta">' +
+              '<span class="tag chain-' + esc(s.chain) + '">' + esc(s.chain) + " " + esc(CHAIN_NAMES[s.chain] || "") + '</span>' +
+              '<span class="tag">編號 ' + esc(s.code) + '</span>' +
+              '<span class="tag">' + esc(s.district) + '</span>' +
+              '<span class="tag">' + esc(s.area) + '</span>' +
+              '<span class="tag">Follow By：' + esc(followLabel(s.follow)) + '</span>' +
+            '</span>' +
+          '</span>' +
+          '<span class="state">' + (isDone ? "已行" : "未行") + '</span>' +
+        '</label></li>';
+    }).join("");
+    return '<h2 class="area">' + esc(key) + '<small>已行 ' + d + "／" + list.length + '</small></h2>' +
+           '<ul class="list">' + items + "</ul>";
+  }).join("");
+}
+
+el.listRoot.addEventListener("change", function(ev){
+  var t = ev.target;
+  if (!t || t.type !== "checkbox" || !t.getAttribute("data-id")) return;
+  var id = t.getAttribute("data-id");
+  if (t.checked) done[id] = true; else delete done[id];
+  saveDone();
+  render();
+});
+["search","fFollow","fChain","fArea"].forEach(function(id){
+  el[id].addEventListener("input", render);
+  el[id].addEventListener("change", render);
+});
+el.fDistrict.addEventListener("change", function(){ refreshAreas(); render(); });
+
+document.querySelectorAll(".seg button").forEach(function(btn){
+  btn.addEventListener("click", function(){
+    statusFilter = btn.getAttribute("data-status");
+    document.querySelectorAll(".seg button").forEach(function(b){
+      b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+    });
+    render();
+  });
+});
+el.resetFilters.addEventListener("click", function(){
+  el.search.value = ""; el.fFollow.value = ""; el.fChain.value = "";
+  el.fDistrict.value = ""; refreshAreas(); el.fArea.value = "";
+  statusFilter = "all";
+  document.querySelectorAll(".seg button").forEach(function(b){
+    b.setAttribute("aria-pressed", b.getAttribute("data-status") === "all" ? "true" : "false");
+  });
+  render();
+});
+
+el.clearAll.addEventListener("click", function(){
+  var n = Object.keys(done).length;
+  el.dlgText.textContent = n
+    ? "而家有 " + n + " 間剔咗已行。清除之後冇得還原，確定要全部清除？"
+    : "而家未有任何剔號，唔使清除。";
+  el.dlgConfirm.disabled = !n;
+  el.dlgConfirm.style.opacity = n ? "1" : ".45";
+  el.overlay.classList.add("open");
+  el.dlgCancel.focus();
+});
+function closeDialog(){ el.overlay.classList.remove("open"); }
+el.dlgCancel.addEventListener("click", closeDialog);
+el.overlay.addEventListener("click", function(ev){ if (ev.target === el.overlay) closeDialog(); });
+document.addEventListener("keydown", function(ev){
+  if (ev.key === "Escape" && el.overlay.classList.contains("open")) closeDialog();
+});
+el.dlgConfirm.addEventListener("click", function(){
+  done = {}; saveDone(); closeDialog(); render();
+});
+
+el.downloadBtn.addEventListener("click", function(){
+  var html = "<!doctype html>\n" + document.documentElement.outerHTML;
+  var blob = new Blob([html], { type: "text/html;charset=utf-8" });
+  var url = URL.createObjectURL(blob);
+  var a = document.createElement("a");
+  a.href = url; a.download = "index.html";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+});
+
+render();
+</script>
+</body>
+</html>
